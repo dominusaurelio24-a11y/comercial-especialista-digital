@@ -1,0 +1,1 @@
+{"mcpServers":{"comercial-catalogue":{"args":["server/mcp-comercial.js"],"command":"node","cwd":"${workspaceFolder}","description":"Comercial V1 — read-only tools: list_offers, list_followups and list_metrics","disabled":false,"env":{}}}}
