@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Especialista Comercial V1 — Consola de prospección (demo)</title>
+  <meta name="description" content="Demo: la consola de prospección saliente del Especialista Comercial V1. 11 pasos, CRM y métricas para Clínica Dental Sonrisa Miami (negocio ficticio)." />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="site-header__name">Especialista Comercial V1</h1>
+    <span class="site-header__tag">Clínica Dental Sonrisa Miami — demo</span>
+    <nav class="site-header__nav" aria-label="Navegación principal">
+      <a href="#pasos" data-i18n="nav.console">Consola de prospección</a>
+      <a href="#crm" data-i18n="nav.crm">CRM</a>
+      <a href="#metricas" data-i18n="nav.metrics">Métricas</a>
+      <a href="dashboard.html" data-i18n="nav.dashboard">Panel de métricas</a>
+      <button type="button" class="site-header__lang" id="lang-toggle" aria-label="Change language">English</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2 data-i18n="hero.title">Prospección saliente, con seguimiento, para tu negocio</h2>
+      <p data-i18n="hero.subtitle">El Comercial encuentra negocios, los investiga con información pública, los califica, les escribe, clasifica sus respuestas y les hace seguimiento — en 11 pasos visibles.</p>
+      <p><span class="demo-note" data-i18n="hero.demoNote">Demo — negocios ficticios, precios de demo, WhatsApp simulado, ningún prospecto real es contactado.</span></p>
+    </section>
+
+    <section class="section" id="pasos" aria-labelledby="pasos-title">
+      <h3 id="pasos-title" data-i18n="sections.steps">Los 11 pasos</h3>
+      <div id="steps"><!-- filled by console.js --></div>
+    </section>
+
+    <section class="section" aria-labelledby="descubrir-title">
+      <h3 id="descubrir-title" data-i18n="sections.discover">Descubrir prospectos</h3>
+      <p>
+        <label for="discover-niche">Nicho</label>
+        <input type="text" id="discover-niche" placeholder="restaurante, gimnasio, hotel…" />
+        <label for="discover-city">Ciudad</label>
+        <input type="text" id="discover-city" placeholder="Miami" />
+        <button type="button" class="button" id="discover-btn" data-i18n="console.discoverBtn">Descubrir</button>
+        <button type="button" class="button button--secondary" id="reset-btn" data-i18n="console.reset">Restablecer datos demo</button>
+      </p>
+      <p class="hint">La búsqueda usa solo el directorio de demo (negocios ficticios) y excluye duplicados y la lista de no contactar.</p>
+    </section>
+
+    <section class="section" aria-labelledby="aprobacion-title">
+      <h3 id="aprobacion-title" data-i18n="sections.approval">Esperando aprobación del operador</h3>
+      <div id="approval"><!-- filled by console.js --></div>
+    </section>
+
+    <section class="section" id="crm" aria-labelledby="crm-title">
+      <h3 id="crm-title" data-i18n="sections.crm">CRM — prospectos</h3>
+      <div id="crm"><!-- filled by console.js --></div>
+    </section>
+
+    <section class="section" aria-labelledby="seguimientos-title">
+      <h3 id="seguimientos-title" data-i18n="sections.followups">Seguimientos pendientes</h3>
+      <div id="followups"><!-- filled by console.js --></div>
+    </section>
+
+    <section class="section" id="metricas" aria-labelledby="metricas-title">
+      <h3 id="metricas-title" data-i18n="sections.metrics">Métricas</h3>
+      <div id="metrics"><!-- filled by console.js --></div>
+    </section>
+
+    <section class="section" aria-labelledby="aprendizaje-title">
+      <h3 id="aprendizaje-title" data-i18n="sections.learning">Aprendizaje por nicho</h3>
+      <div id="learning"><!-- filled by console.js --></div>
+    </section>
+
+    <section class="section" aria-labelledby="nocontactar-title">
+      <h3 id="nocontactar-title" data-i18n="sections.nocontact">Lista de no contactar</h3>
+      <div id="nocontact"><!-- filled by console.js --></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer.text">Clínica Dental Sonrisa Miami es un negocio ficticio creado para esta demo. Dirección y teléfono ficticios. El Comercial es prospección asistida por IA: trabaja solo con información pública y datos de demo.</p>
+  </footer>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/prospeccion.js"></script>
+  <script src="js/demo-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/console.js"></script>
+  <script>
+    // Live-AI backend URL: set window.COMERCIAL_BACKEND_URL to
+    // the Render URL at deploy time. Empty by default — the console
+    // then uses the rule-based engine, so the demo never breaks
+    // when the backend is not deployed yet.
+    (function () {
+      window.ComercialConsole.initConsole(document);
+    }());
+  </script>
+</body>
+</html>
