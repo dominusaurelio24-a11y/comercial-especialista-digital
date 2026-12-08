@@ -230,6 +230,111 @@
       }).join('') + '</tbody></table>';
   }
 
+  // ── Live AI contact draft (POST /api/contacto) ───────────────
+  // DOM-15-ARREGLO, fallo 1: ningún JS del frente leía
+  // window.BACKEND_URL (no había ningún fetch() en public/js/) —
+  // la consola componía cada borrador localmente con
+  // prospeccion.js y la IA en vivo solo existía en el servidor.
+  // composeContactLive pide al backend que refine el borrador con
+  // Gemini (via:'gemini') y cae en silencio al borrador local por
+  // reglas cuando el backend responde 503/502, expira o no
+  // responde — la demo nunca se rompe y el flujo «Esperando
+  // aprobación del operador» no cambia: el borrador sigue sin
+  // aprobar hasta que el operador lo aprueba.
+
+  var CONTACT_TIMEOUT_MS = 60000;
+
+  function backendUrl(root) {
+    var w = root || (typeof window !== 'undefined' ? window : null);
+    if (!w) return '';
+    if (typeof w.BACKEND_URL === 'string' && w.BACKEND_URL) {
+      return w.BACKEND_URL.replace(/\/$/, '');
+    }
+    if (typeof w.COMERCIAL_BACKEND_URL === 'string' && w.COMERCIAL_BACKEND_URL) {
+      return w.COMERCIAL_BACKEND_URL.replace(/\/$/, '');
+    }
+    return '';
+  }
+
+  function defaultFetch(root) {
+    if (root && typeof root.fetch === 'function') return root.fetch;
+    if (typeof fetch === 'function') return fetch;
+    return null;
+  }
+
+  // deps (opcionales, sobre todo para tests): { fetchFn, backendUrl, timeoutMs, root }.
+  // Resuelve { ok, message, via, live }:
+  // - live:true, via:'gemini' — el backend refinó el borrador.
+  // - live:false, via:'rules' — respaldo silencioso al borrador local.
+  function composeContactLive(prospect, lang, deps) {
+    var d = deps || {};
+    var l = lang === 'es' ? 'es' : 'en';
+    var local = prospeccion.composeContact(prospect, l);
+    if (!local.ok) return Promise.resolve({ ok: false, error: local.error });
+    var url = (typeof d.backendUrl === 'string') ? d.backendUrl : backendUrl(d.root);
+    var fetchFn = d.fetchFn || defaultFetch(d.root);
+    if (!url || !fetchFn) {
+      return Promise.resolve({ ok: true, message: local.message, via: 'rules', live: false });
+    }
+    var timeoutMs = (typeof d.timeoutMs === 'number') ? d.timeoutMs : CONTACT_TIMEOUT_MS;
+    var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = null;
+    if (controller) {
+      timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+    }
+    var options = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prospect: prospect, lang: l }),
+    };
+    if (controller) options.signal = controller.signal;
+    return fetchFn(url + '/api/contacto', options).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) return { ok: true, message: local.message, via: 'rules', live: false };
+      return res.json().then(function (data) {
+        if (!data || typeof data.text !== 'string' || !data.text) {
+          return { ok: true, message: local.message, via: 'rules', live: false };
+        }
+        prospect.contactMessage = {
+          text: data.text,
+          channel: local.message.channel,
+          demoLabel: local.message.demoLabel,
+          lang: l,
+          composedAt: local.message.composedAt,
+          via: data.via || 'gemini',
+        };
+        return { ok: true, message: prospect.contactMessage, via: data.via || 'gemini', live: true };
+      });
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      return { ok: true, message: local.message, via: 'rules', live: false };
+    });
+  }
+
+  // Refina en vivo los borradores que esperan aprobación del
+  // operador (la misma lista que muestra la cola de aprobación),
+  // uno a uno, y llama onDone al terminar (normalmente un
+  // re-render). Los borradores ya aprobados o enviados no se
+  // tocan; un borrador ya refinado en vivo (via gemini) no se
+  // vuelve a pedir; si la llamada en vivo falla, el borrador
+  // local queda en su sitio. Resuelve con el nº de borradores
+  // revisados. No inventa diagnósticos: un prospecto recién
+  // descubierto no tiene diagnóstico ni oferta y no se puede
+  // redactar hasta que el operador complete los pasos 3–5.
+  function refreshContactDrafts(data, lang, onDone, deps) {
+    var list = demoData.awaitingApproval(data).filter(function (p) {
+      return !p.contactMessage || p.contactMessage.via !== 'gemini';
+    });
+    var chain = Promise.resolve();
+    list.forEach(function (p) {
+      chain = chain.then(function () { return composeContactLive(p, lang, deps); });
+    });
+    return chain.then(function () {
+      if (typeof onDone === 'function') onDone();
+      return list.length;
+    });
+  }
+
   // ── Browser wiring ───────────────────────────────────────────
 
   function renderAll(doc, data, lang) {
@@ -260,6 +365,12 @@
       data.patterns = prospeccion.patternsByNiche(data.prospects);
     };
     renderAll(doc, data, lang);
+    // Borradores pendientes de aprobación: refinarlos en vivo con
+    // Gemini cuando hay backend configurado; sin backend, la demo
+    // sigue con el borrador local por reglas.
+    if (backendUrl()) {
+      refreshContactDrafts(data, lang, function () { renderAll(doc, data, lang); });
+    }
     var toggle = doc.getElementById('lang-toggle');
     if (toggle) {
       toggle.addEventListener('click', function () {
@@ -283,6 +394,12 @@
         });
         refreshDerived();
         renderAll(doc, data, lang);
+        // La llamada en vivo: refinar con Gemini los borradores que
+        // esperan aprobación (POST /api/contacto, via:'gemini'); sin
+        // backend o si falla, el borrador local queda en su sitio.
+        if (backendUrl()) {
+          refreshContactDrafts(data, lang, function () { renderAll(doc, data, lang); });
+        }
       });
     }
     var resetBtn = doc.getElementById('reset-btn');
@@ -329,5 +446,9 @@
     renderLearning: renderLearning,
     renderAll: renderAll,
     initConsole: initConsole,
+    backendUrl: backendUrl,
+    composeContactLive: composeContactLive,
+    refreshContactDrafts: refreshContactDrafts,
+    CONTACT_TIMEOUT_MS: CONTACT_TIMEOUT_MS,
   };
 }));

@@ -99,8 +99,8 @@
       source: 'google-maps', discoveredAt: d('2026-12-05T10:00:00Z').toISOString(),
     }, base);
     qualify(p1, [
-      { problem: 'El equipo no tiene cobertura dental', evidence: 'La web del café no menciona beneficios para empleados y tiene 12 empleados según su perfil público', impact: 'Rotación y ausencias por urgencias dentales', severity: 5, type: 'sin_cobertura' },
-      { problem: 'No responden mensajes fuera de horario', evidence: 'Su perfil de Google muestra respuestas solo en horario comercial', impact: 'Clientes y candidatos sin respuesta', severity: 3, type: 'sin_respuesta' },
+      { problem: 'El equipo no tiene cobertura dental', problemEn: 'The team has no dental coverage', evidence: 'La web del café no menciona beneficios para empleados y tiene 12 empleados según su perfil público', evidenceEn: 'The café website mentions no employee benefits, and its public profile lists 12 employees', impact: 'Rotación y ausencias por urgencias dentales', impactEn: 'Turnover and absences due to dental emergencies', severity: 5, type: 'sin_cobertura' },
+      { problem: 'No responden mensajes fuera de horario', problemEn: 'They do not answer messages outside business hours', evidence: 'Su perfil de Google muestra respuestas solo en horario comercial', evidenceEn: 'Their Google profile shows replies only during business hours', impact: 'Clientes y candidatos sin respuesta', impactEn: 'Customers and candidates left unanswered', severity: 3, type: 'sin_respuesta' },
     ], { intensidad: 9, evidencia: 9, valor: 8, urgencia: 8, capacidad: 9, facilidad_demo: 8, facilidad_entrega: 8, compatibilidad: 9, recurrencia: 9, expansion: 7 },
     { monthlySearches: 120, noAnswerRate: 0.35 });
     moveTo(p1, 'calificado');
@@ -123,7 +123,7 @@
       source: 'google-maps', discoveredAt: d('2026-12-05T11:30:00Z').toISOString(),
     }, base);
     qualify(p2, [
-      { problem: 'Los entrenadores no tienen cobertura dental', evidence: 'La web del gimnasio lista 8 entrenadores sin beneficios publicados', impact: 'Dificultad para retener entrenadores', severity: 4, type: 'sin_cobertura' },
+      { problem: 'Los entrenadores no tienen cobertura dental', problemEn: 'The trainers have no dental coverage', evidence: 'La web del gimnasio lista 8 entrenadores sin beneficios publicados', evidenceEn: 'The gym website lists 8 trainers with no published benefits', impact: 'Dificultad para retener entrenadores', impactEn: 'Hard to retain trainers', severity: 4, type: 'sin_cobertura' },
     ], { intensidad: 7, evidencia: 7, valor: 7, urgencia: 6, capacidad: 7, facilidad_demo: 7, facilidad_entrega: 7, compatibilidad: 7, recurrencia: 6, expansion: 6 },
     { monthlySearches: 80, noAnswerRate: 0.30 });
     moveTo(p2, 'calificado');
@@ -143,8 +143,8 @@
       source: 'google-search', discoveredAt: d('2026-12-06T09:00:00Z').toISOString(),
     }, base);
     qualify(p3, [
-      { problem: 'El equipo no tiene cobertura dental', evidence: 'La web de la firma no menciona beneficios y tiene 15 empleados según su perfil público', impact: 'Coste de rotación en un equipo pequeño', severity: 5, type: 'sin_cobertura' },
-      { problem: 'No hay citas en línea', evidence: 'Su web no ofrece reserva de citas en línea', impact: 'Primer contacto lento', severity: 3, type: 'sin_citas' },
+      { problem: 'El equipo no tiene cobertura dental', problemEn: 'The team has no dental coverage', evidence: 'La web de la firma no menciona beneficios y tiene 15 empleados según su perfil público', evidenceEn: 'The firm website mentions no benefits, and its public profile lists 15 employees', impact: 'Coste de rotación en un equipo pequeño', impactEn: 'Turnover cost in a small team', severity: 5, type: 'sin_cobertura' },
+      { problem: 'No hay citas en línea', problemEn: 'There is no online appointment booking', evidence: 'Su web no ofrece reserva de citas en línea', evidenceEn: 'Their website offers no online appointment booking', impact: 'Primer contacto lento', impactEn: 'Slow first contact', severity: 3, type: 'sin_citas' },
     ], { intensidad: 9, evidencia: 8, valor: 9, urgencia: 9, capacidad: 8, facilidad_demo: 8, facilidad_entrega: 7, compatibilidad: 8, recurrencia: 8, expansion: 8 },
     { monthlySearches: 200, noAnswerRate: 0.25 });
     moveTo(p3, 'calificado');
@@ -174,7 +174,7 @@
       source: 'google-maps', discoveredAt: d('2026-12-04T14:00:00Z').toISOString(),
     }, base);
     qualify(p5, [
-      { problem: 'El equipo no tiene cobertura dental', evidence: 'La web del taller no menciona beneficios para sus 6 mecánicos', impact: 'Rotación en un oficio escaso', severity: 3, type: 'sin_cobertura' },
+      { problem: 'El equipo no tiene cobertura dental', problemEn: 'The team has no dental coverage', evidence: 'La web del taller no menciona beneficios para sus 6 mecánicos', evidenceEn: 'The workshop website mentions no benefits for its 6 mechanics', impact: 'Rotación en un oficio escaso', impactEn: 'Turnover in a scarce trade', severity: 3, type: 'sin_cobertura' },
     ], { intensidad: 5, evidencia: 5, valor: 4, urgencia: 4, capacidad: 5, facilidad_demo: 5, facilidad_entrega: 5, compatibilidad: 5, recurrencia: 4, expansion: 4 },
     { monthlySearches: 60, noAnswerRate: 0.20 });
     moveTo(p5, 'calificado');
@@ -198,7 +198,7 @@
       source: 'google-search', discoveredAt: d('2026-12-02T09:00:00Z').toISOString(),
     }, base);
     qualify(p6, [
-      { problem: 'El equipo no tiene cobertura dental', evidence: 'La web de la panadería no menciona beneficios para sus 10 empleados', impact: 'Ausencias por urgencias dentales en producción', severity: 5, type: 'sin_cobertura' },
+      { problem: 'El equipo no tiene cobertura dental', problemEn: 'The team has no dental coverage', evidence: 'La web de la panadería no menciona beneficios para sus 10 empleados', evidenceEn: 'The bakery website mentions no benefits for its 10 employees', impact: 'Ausencias por urgencias dentales en producción', impactEn: 'Absences due to dental emergencies in production', severity: 5, type: 'sin_cobertura' },
     ], { intensidad: 8, evidencia: 8, valor: 8, urgencia: 7, capacidad: 8, facilidad_demo: 8, facilidad_entrega: 8, compatibilidad: 8, recurrencia: 8, expansion: 7 },
     { monthlySearches: 150, noAnswerRate: 0.40 });
     moveTo(p6, 'calificado');
