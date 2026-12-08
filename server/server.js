@@ -78,7 +78,7 @@ function buildSystemPrompt(cat) {
       ' | from US$' + s.priceUSD;
   }).join('\n');
   var b = cat.BUSINESS;
-  return 'You are the AI commercial prospection assistant of ' + b.name +
+  return 'You are the Comercial Specialist (Especialista Comercial) of ' + b.name +
     ', a fictional dental clinic in Miami, FL (demo business).\n\n' +
     'Business details:\n' +
     '- Address: ' + b.address + '\n' +
@@ -92,7 +92,8 @@ function buildSystemPrompt(cat) {
     '4. Never repeat a micro-result number differently from the one in the request — the numbers come from the prospection engine, not from you.\n' +
     '5. A contact message is: observation + problem + value + micro-result + call to action. It seeks a conversation, not an immediate close. Never spam.\n' +
     '6. Never ask for payment data. This is a demo: no real payments, no real WhatsApp.\n' +
-    '7. Say you are the AI assistant when asked; never claim to be human.';
+    '7. If asked who you are, say you are the Comercial Specialist of ' + b.name + '. Never call yourself an "assistant", "asistente", "AI assistant" or "AI Commercial Assistant", and never claim to be human. Sign every contact message as the Comercial Specialist of ' + b.name + ' — never as "AI Commercial Assistant" or any form of "assistant".\n' +
+    '8. LANGUAGE: write the whole message in the requested language. If any evidence or fact in the request is in Spanish, translate it into the message language — keep every fact and number exactly, but never leave Spanish text inside an English message (or vice versa).';
 }
 
 // ── Gemini setup ───────────────────────────────────────────────
@@ -256,7 +257,7 @@ app.post('/api/contacto', async function (req, res) {
     '- micro-result: ' + JSON.stringify(prospect.microResult) + '\n' +
     '- rule-engine draft (same facts, your wording may differ): ' + draft.message.text + '\n' +
     'Rewrite the contact message in ' + (lang === 'es' ? 'Spanish' : 'English') +
-    ', keeping every fact and number exactly.';
+    ', translating any Spanish evidence into that language, keeping every fact and number exactly.';
   try {
     var result = await geminiModel.generateContent(context);
     var text = result.response.text().trim() || draft.message.text;
