@@ -455,6 +455,12 @@
         problem: p.problem,
         evidence: p.evidence,
         impact: p.impact || '',
+        // English versions of the same facts (DOM-15-ARREGLO): the
+        // demo diagnosis is written in Spanish; an English draft must
+        // use these, never the Spanish strings verbatim.
+        problemEn: p.problemEn || null,
+        evidenceEn: p.evidenceEn || null,
+        impactEn: p.impactEn || null,
         severity: Math.max(1, Math.min(5, Number(p.severity) || 3)),
         type: p.type || 'general',
       });
@@ -506,7 +512,7 @@
       problemType: top.type,
       problem: top.problem,
       rationale: {
-        en: 'Selected for the detected problem: ' + top.problem,
+        en: 'Selected for the detected problem: ' + (top.problemEn || top.problem),
         es: 'Seleccionada por el problema detectado: ' + top.problem,
       },
     };
@@ -549,6 +555,21 @@
   // conversation, not an immediate close. The channel is the
   // SIMULATED WhatsApp demo channel — labelled «demo» everywhere.
 
+  // Language of one diagnosis item: the demo diagnosis is stored
+  // in Spanish (problem/evidence/impact); when an English version
+  // exists (problemEn/evidenceEn/impactEn) it is the same fact in
+  // English. An English draft must never embed the Spanish strings
+  // (DOM-15-ARREGLO, fallo 3). Without a translation the Spanish
+  // original is returned — callers with demo data always provide it.
+  function localizeProblem(p, lang) {
+    var en = lang === 'en';
+    return {
+      problem: en && p.problemEn ? p.problemEn : p.problem,
+      evidence: en && p.evidenceEn ? p.evidenceEn : p.evidence,
+      impact: en && p.impactEn ? p.impactEn : p.impact,
+    };
+  }
+
   var WHATSAPP_DEMO_LABEL = {
     en: 'Demo mode — simulated channel, no live WhatsApp API',
     es: 'Modo demo — canal simulado, sin WhatsApp real',
@@ -562,7 +583,7 @@
     if (!prospect.selectedOffer) {
       return { ok: false, error: 'select an offer first (step 5)' };
     }
-    var problem = prospect.diagnosis.problems[0];
+    var problem = localizeProblem(prospect.diagnosis.problems[0], l);
     var micro = prospect.microResult;
     var offerName = prospect.selectedOffer.serviceName[l] || prospect.selectedOffer.serviceName.en;
     var business = prospect.business;
@@ -932,6 +953,7 @@
     selectOffer: selectOffer,
     buildMicroResult: buildMicroResult,
     WHATSAPP_DEMO_LABEL: WHATSAPP_DEMO_LABEL,
+    localizeProblem: localizeProblem,
     composeContact: composeContact,
     approveContact: approveContact,
     sendContact: sendContact,
